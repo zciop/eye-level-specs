@@ -86,6 +86,9 @@ tracking drops → `Tracking paused`, guidance disappears → back at the wall, 
 `Re-aligning` → `0.0°` again → one pinch → `LOCKED`. The previous placement is remembered; a wrong
 nail point is never shown.
 
+The Lens Studio 5.25 adapter scaffold (`lens-studio-adapter/`) wires tracking hits into this
+machine and validates Rule of One on every frame; it has never been compiled by Lens Studio yet.
+
 ---
 
 ## 4. Spatial UI rules (design system)
@@ -94,7 +97,9 @@ nail point is never shown.
   for 0.4 s only at the instant a snap completes; Muted Slate for secondary numbers.
 - **Typography** — sans-serif numerals with `tabular-nums`, sized to stay readable at 1.5–2 m.
 - **Rule of One** — at most **three** text labels on screen (`size`, `eye-level 145 cm`, one status
-  badge). Adding a second badge is a bug.
+  badge). Adding a second badge is a bug. `validateRuleOfOne()` in `src/safe_guidance.ts` checks
+  the surface the HUD actually drew: exactly one badge (the snapshot's), ≤ 3 labels, and silence
+  (no labels, no toast, no dialog) once alignment is complete.
 - **One action per step** — the bottom pill shows only the controls that belong to the current step.
 - **Silence by default** — when everything is aligned, the screen stays calm: one badge, no toast,
   no confirmation dialog.
@@ -107,7 +112,7 @@ nail point is never shown.
 |---|---|---|---|
 | Alignment error vs. the 145 cm rail | _to be measured_ | _to be measured_ | ⏳ not measured yet |
 | Manipulation steps to place 3 frames | _to be measured_ | _to be measured_ | ⏳ not measured yet |
-| Wrong nail point shown during tracking loss | _to be measured_ | **0 (guidance stops)** | state machine unit-tested (28 tests) |
+| Wrong nail point shown during tracking loss | _to be measured_ | **0 (guidance stops)** | state machine unit-tested (70 tests, incl. Rule of One and regression) |
 
 Numbers for the first two rows are filled only from real preview captures, with sample size and
 environment noted. Device-free verification is **Lens Studio preview** — no Spectacles hardware

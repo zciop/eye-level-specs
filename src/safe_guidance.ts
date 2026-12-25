@@ -316,3 +316,98 @@ export class SafeGuidanceMachine {
 export function createSafeGuidance(config: Partial<SafeGuidanceConfig> = {}): SafeGuidanceMachine {
   return new SafeGuidanceMachine(config);
 }
+
+// ---------------------------------------------------------------------------
+// Rule of One — the render-surface contract
+//
+// The state machine decides WHAT belongs on the wall. Rule of One decides HOW
+// MUCH may be drawn: exactly one status badge, at most three text labels beside
+// it, and — once alignment is complete — silence (no labels, no toast, no
+// confirmation dialog; the one badge stays).
+//
+// Feed validateRuleOfOne() the surface the HUD actually drew this frame (not
+// the surface you meant to draw). It returns every violation it finds instead
+// of throwing, so a preview harness or a Lens Studio controller can log it.
+// ---------------------------------------------------------------------------
+
+/** Rule of One limits. The badge is counted separately from the text labels. */
+export const RULE_OF_ONE = Object.freeze({
+  /** Exactly one status badge per frame. */
+  badges: 1,
+  /** At most three text labels beside the badge (size, eye level, hint). */
+  maxLabels: 3,
+  /** Toasts allowed once alignment is complete. */
+  toastsWhenAligned: 0,
+  /** Confirmation dialogs allowed once alignment is complete. */
+  dialogsWhenAligned: 0,
+});
+
+/** Everything text-like the HUD drew in one frame. */
+export interface GuidanceSurface {
+  /** Status badges drawn this frame, e.g. ["0.0°"]. */
+  badges: ReadonlyArray<string>;
+  /** Text labels drawn this frame (presets, eye level, hint). The badge is not a label. */
+  labels: ReadonlyArray<string>;
+  /** Toast notifications visible this frame. */
+  toasts?: number;
+  /** Modal confirmation dialogs visible this frame. */
+  dialogs?: number;
+  /** True once alignment is complete: the lens must go quiet. */
+  aligned?: boolean;
+}
+
+export type RuleOfOneViolation =
+  | "missing_badge"
+  | "too_many_badges"
+  | "badge_mismatch"
+  | "too_many_labels"
+  | "label_duplicates_badge"
+  | "not_silent_when_aligned";
+
+export interface RuleOfOneResult {
+  ok: boolean;
+  violations: RuleOfOneViolation[];
+}
+
+/** Every status badge text this build can show — a text label may never repeat one. */
+const STATUS_BADGES: ReadonlySet<string> = new Set(Object.values(BADGES));
+
+/**
+ * Check one rendered frame against Rule of One.
+ *
+ * @param surface  what the HUD actually drew this frame
+ * @param snapshot optional machine snapshot for the frame: when given, the single
+ *                 badge must be the snapshot's badge
+ */
+export function validateRuleOfOne(surface: GuidanceSurface, snapshot?: GuidanceSnapshot): RuleOfOneResult {
+  const violations: RuleOfOneViolation[] = [];
+  const badges = surface.badges;
+  const labels = surface.labels;
+  const toasts = Math.max(0, surface.toasts ?? 0);
+  const dialogs = Math.max(0, surface.dialogs ?? 0);
+
+  if (badges.length === 0) violations.push("missing_badge");
+  if (badges.length > RULE_OF_ONE.badges) violations.push("too_many_badges");
+  if (snapshot !== undefined && badges.length === 1 && badges[0] !== snapshot.badge) {
+    violations.push("badge_mismatch");
+  }
+  if (labels.length > RULE_OF_ONE.maxLabels) violations.push("too_many_labels");
+  if (labels.some((label) => STATUS_BADGES.has(label))) violations.push("label_duplicates_badge");
+  if (
+    surface.aligned === true &&
+    (labels.length > 0 || toasts > RULE_OF_ONE.toastsWhenAligned || dialogs > RULE_OF_ONE.dialogsWhenAligned)
+  ) {
+    violations.push("not_silent_when_aligned");
+  }
+
+  return { ok: violations.length === 0, violations };
+}
+
+/** Same check, but throws on violation — for tests and preview harnesses. */
+export function assertRuleOfOne(surface: GuidanceSurface, snapshot?: GuidanceSnapshot): GuidanceSurface {
+  const result = validateRuleOfOne(surface, snapshot);
+  if (!result.ok) {
+    throw new Error(`Rule of One violated: ${result.violations.join(", ")}`);
+  }
+  return surface;
+}
