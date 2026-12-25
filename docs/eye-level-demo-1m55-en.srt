@@ -1,0 +1,79 @@
+1
+00:00:00,300 --> 00:00:04,200
+Almost everyone has measured twice — and still drilled in the wrong place.
+
+2
+00:00:05,000 --> 00:00:09,800
+This is Eye Level. It draws the frame where it will actually hang.
+
+3
+00:00:10,300 --> 00:00:16,800
+Hanging a frame alone is a two-person job. Phone AR helps —
+
+4
+00:00:16,800 --> 00:00:20,200
+— but one hand still holds the phone, and the other holds the frame.
+
+5
+00:00:20,200 --> 00:00:24,800
+And a wrong hole can't be undone.
+
+6
+00:00:25,300 --> 00:00:31,800
+So Eye Level is built for smart glasses. They share your view,
+
+7
+00:00:31,800 --> 00:00:36,000
+they draw at real size, and they keep both hands free.
+
+8
+00:00:36,000 --> 00:00:39,800
+Four steps: scan, fit, align, hang.
+
+9
+00:00:40,500 --> 00:00:47,800
+I look at a flat wall. A single reticle fades in.
+
+10
+00:00:48,300 --> 00:00:57,800
+Eye Level places a fifty-by-seventy outline at true scale, and keeps one level badge: zero degrees.
+
+11
+00:00:58,300 --> 00:01:05,000
+A 145-centimetre rail marks museum eye level.
+
+12
+00:01:05,000 --> 00:01:09,800
+Add two more frames and they snap to an even eight-centimetre gap. Nothing else is on the wall.
+
+13
+00:01:10,300 --> 00:01:17,800
+One pinch locks it. One nail dot. Both hands are free for the hammer.
+
+14
+00:01:18,300 --> 00:01:24,800
+But tracking can drop. A wrong nail point can't be undone —
+
+15
+00:01:24,800 --> 00:01:30,300
+so when tracking is not trustworthy, Eye Level stops guiding. It draws nothing that could mislead a drill.
+
+16
+00:01:30,300 --> 00:01:34,800
+When I'm back, it re-aligns, and it never re-locks by itself. One fresh pinch — locked again.
+
+17
+00:01:35,300 --> 00:01:41,800
+I kept one rule: one status badge at a time, three labels at most.
+
+18
+00:01:41,800 --> 00:01:46,800
+When everything is aligned, the lens says nothing.
+
+19
+00:01:47,300 --> 00:01:51,800
+Built with the Devpost Learn skill pack, CLAD, and Lens Studio MCP.
+
+20
+00:01:51,800 --> 00:01:55,000
+Eye Level — hang it once, at the right height.
